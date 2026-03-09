@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#00ff88">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ApexTrade">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>ApexTrade - Canlı Kripto</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#06080f;--bg2:#090c18;--bg3:#0d1220;--bg4:#111827;
+  --border:#1a2540;--border2:#243050;
+  --green:#00ff88;--green2:#00c853;--green-dim:rgba(0,255,136,0.12);
+  --red:#ff3355;--red2:#cc2244;--red-dim:rgba(255,51,85,0.12);
+  --gold:#ffd700;--gold-dim:rgba(255,215,0,0.1);
+  --blue:#4a9eff;--text:#c8d6f0;--muted:#4a6080;--dim:#2a3555;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;}
+#app{display:flex;flex-direction:column;height:100%;padding-top:var(--safe-top);}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.logo{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:var(--green);letter-spacing:2px;}
+.logo span{color:var(--blue);}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite;margin-right:5px;vertical-align:middle;}
+.live-dot.red{background:var(--red);}
+.hdr-right{font-size:10px;color:var(--muted);text-align:right;line-height:1.6;}
+
+.coin-strip{display:flex;overflow-x:auto;gap:6px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;scrollbar-width:none;}
+.coin-strip::-webkit-scrollbar{display:none;}
+.coin-chip{flex-shrink:0;padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);font-size:10px;cursor:pointer;transition:.15s;text-align:center;min-width:72px;}
+.coin-chip.active{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+.coin-chip .csym{font-weight:700;font-size:11px;}
+.coin-chip .cprc{font-size:9px;color:var(--muted);margin-top:1px;}
+.coin-chip .cchg{font-size:9px;font-weight:700;margin-top:1px;}
+.coin-chip .csig{font-size:8px;font-weight:700;margin-top:1px;}
+.csig.L{color:var(--green);}
+.csig.S{color:var(--red);}
+.csig.W{color:var(--gold);}
+
+.main{flex:1;overflow-y:auto;padding:10px 12px;padding-bottom:calc(65px + var(--safe-bot));display:flex;flex-direction:column;gap:10px;scrollbar-width:none;}
+.main::-webkit-scrollbar{display:none;}
+
+.panel{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;}
+.panel-title{font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:8px;}
+
+.price-row{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.price-main{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:var(--text);letter-spacing:1px;}
+.price-change{font-size:11px;padding:3px 10px;border-radius:10px;font-weight:700;}
+.price-change.up{background:var(--green-dim);color:var(--green);}
+.price-change.dn{background:var(--red-dim);color:var(--red);}
+
+.sig-card{border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.sig-card.LONG{background:var(--green-dim);border:1px solid rgba(0,255,136,0.4);}
+.sig-card.SHORT{background:var(--red-dim);border:1px solid rgba(255,51,85,0.4);}
+.sig-card.BEKLE{background:var(--gold-dim);border:1px solid rgba(255,215,0,0.3);}
+.sig-label{font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:4px;}
+.sig-type{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;}
+.sig-type.LONG{color:var(--green);}
+.sig-type.SHORT{color:var(--red);}
+.sig-type.BEKLE{color:var(--gold);}
+.sig-reasons{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;}
+.sig-tag{font-size:8px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,0.05);color:var(--muted);}
+
+.ring-wrap{position:relative;width:64px;height:64px;flex-shrink:0;}
+.ring-wrap svg{position:absolute;inset:0;transform:rotate(-90deg);}
+.ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:13px;font-weight:900;}
+
+.ind-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.ind-box{background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:10px;}
+.ind-name{font-size:8px;color:var(--muted);letter-spacing:1px;margin-bottom:4px;}
+.ind-val{font-family:'Orbitron',monospace;font-size:15px;font-weight:900;}
+.ind-sub{font-size:8px;color:var(--muted);margin-top:3px;}
+.bar-wrap{height:4px;background:var(--bg2);border-radius:2px;margin-top:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;transition:width .5s;}
+
+canvas{width:100%;border-radius:8px;display:block;}
+
+.lev-row{display:flex;gap:6px;flex-wrap:wrap;}
+.lev-btn{padding:5px 12px;border-radius:16px;border:1px solid var(--border);background:var(--bg4);font-family:inherit;font-size:10px;color:var(--muted);cursor:pointer;transition:.15s;}
+.lev-btn.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+
+.trade-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn-long,.btn-short{padding:16px;border:none;border-radius:10px;font-family:'Orbitron',monospace;font-size:11px;font-weight:900;letter-spacing:1px;cursor:pointer;transition:.15s;}
+.btn-long{background:linear-gradient(135deg,var(--green2),var(--green));color:#001a0a;}
+.btn-short{background:linear-gradient(135deg,var(--red2),var(--red));color:#1a000a;}
+.btn-long:active,.btn-short:active{transform:scale(0.96);}
+
+.pos-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;}
+.pos-card.profit{border-color:rgba(0,255,136,0.3);}
+.pos-card.loss{border-color:rgba(255,51,85,0.3);}
+.pos-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.pos-sym{font-weight:700;font-size:13px;}
+.pos-badge{font-size:9px;padding:2px 8px;border-radius:8px;font-weight:700;margin-left:6px;}
+.pos-badge.L{background:var(--green-dim);color:var(--green);}
+.pos-badge.S{background:var(--red-dim);color:var(--red);}
+.pos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:9px;}
+.pos-item label{color:var(--muted);display:block;margin-bottom:2px;}
+.pos-pnl{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;text-align:right;}
+.pos-pnl.up{color:var(--green);}
+.pos-pnl.dn{color:var(--red);}
+.pos-close-btn{width:100%;margin-top:10px;padding:8px;border:1px solid var(--border2);background:var(--bg4);border-radius:6px;color:var(--text);font-family:inherit;font-size:10px;cursor:pointer;}
+
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-bot);z-index:100;}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:inherit;font-size:8px;letter-spacing:1px;transition:.15s;gap:3px;}
+.bnav-btn.active{color:var(--green);}
+.bnav-icon{font-size:18px;line-height:1;}
+
+.warn{background:rgba(255,51,85,0.06);border:1px solid rgba(255,51,85,0.25);border-radius:8px;padding:10px;font-size:10px;color:#ff8899;}
+.info{background:rgba(74,158,255,0.07);border:1px solid rgba(74,158,255,0.25);border-radius:8px;padding:10px;font-size:10px;color:#7ab8ff;}
+
+.loading-bar{height:2px;background:linear-gradient(90deg,var(--green),var(--blue),var(--green));background-size:200%;animation:loadanim 1.5s linear infinite;border-radius:2px;}
+@keyframes loadanim{0%{background-position:0%}100%{background-position:200%}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+.fadein{animation:fadeIn .2s ease;}
+
+.ana-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.ana-row:last-child{border-bottom:none;}
+.ana-sym{width:42px;font-weight:700;font-size:12px;}
+.ana-price{font-size:10px;color:var(--muted);margin-top:2px;}
+.ana-sig-val{font-family:'Orbitron',monospace;font-size:11px;font-weight:900;}
+.ana-pct{min-width:44px;text-align:right;font-family:'Orbitron',monospace;font-size:12px;font-weight:900;}
+
+.mexc-btn{display:block;width:100%;padding:14px;border:1px solid rgba(74,158,255,0.4);background:rgba(74,158,255,0.08);border-radius:10px;color:var(--blue);font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;text-align:center;text-decoration:none;transition:.15s;}
+.mexc-btn:active{transform:scale(0.97);}
+
+.refresh-btn{padding:4px 10px;border:1px solid var(--border2);background:var(--bg4);border-radius:12px;color:var(--muted);font-family:inherit;font-size:9px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div>
+      <div class="logo">⚡APEX<span>TRADE</span></div>
+      <div style="font-size:9px;color:var(--muted);margin-top:1px;" id="conn-status">
+        <span class="live-dot" id="live-dot"></span><span id="conn-text">Bağlanıyor...</span>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div id="hdr-time" style="color:var(--muted);font-size:9px;"></div>
+      <div id="last-update" style="color:var(--dim);font-size:8px;"></div>
+    </div>
+  </div>
+
+  <div class="coin-strip" id="coin-strip"></div>
+  <div id="loading-bar" class="loading-bar" style="flex-shrink:0;display:none;"></div>
+  <div class="main" id="main-content"></div>
+
+  <nav class="bnav">
+    <button class="bnav-btn active" onclick="setTab('dashboard')" id="tab-dashboard"><span class="bnav-icon">📊</span>PANEL</button>
+    <button class="bnav-btn" onclick="setTab('positions')" id="tab-positions"><span class="bnav-icon">💼</span>POZİSYON</button>
+    <button class="bnav-btn" onclick="setTab('analysis')" id="tab-analysis"><span class="bnav-icon">🔍</span>ANALİZ</button>
+    <button class="bnav-btn" onclick="setTab('settings')" id="tab-settings"><span class="bnav-icon">⚙️</span>AYARLAR</button>
+  </nav>
+</div>
+
+<script>
+// ─── KONFİGÜRASYON ────────────────────────────────────────────────────────────
+const COINS = [
+  {id:'bitcoin',    sym:'BTC', name:'Bitcoin',   mexc:'BTC_USDT'},
+  {id:'ethereum',   sym:'ETH', name:'Ethereum',  mexc:'ETH_USDT'},
+  {id:'solana',     sym:'SOL', name:'Solana',    mexc:'SOL_USDT'},
+  {id:'binancecoin',sym:'BNB', name:'BNB',       mexc:'BNB_USDT'},
+  {id:'ripple',     sym:'XRP', name:'XRP',       mexc:'XRP_USDT'},
+  {id:'dogecoin',   sym:'DOGE',name:'Dogecoin',  mexc:'DOGE_USDT'},
+  {id:'avalanche-2',sym:'AVAX',name:'Avalanche', mexc:'AVAX_USDT'},
+];
+const COIN_IDS = COINS.map(c=>c.id).join(',');
+const LEVERAGES = [2,3,5,10,20,50,100];
+// CoinGecko ücretsiz API — gerçek fiyatlar
+const GECKO_PRICE_URL = `https://api.coingecko.com/api/v3/simple/price?ids=${COIN_IDS}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true`;
+const GECKO_OHLC = (id) => `https://api.coingecko.com/api/v3/coins/${id}/ohlc?vs_currency=usd&days=1`;
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let S = {
+  tab: 'dashboard',
+  coin: 'BTC',
+  leverage: 10,
+  capital: 1000,
+  prices: {},      // gerçek fiyatlar
+  changes: {},     // 24s değişim %
+  candles: {},     // OHLC verileri
+  signals: {},     // hesaplanmış sinyaller
+  positions: [],
+  connected: false,
+  lastUpdate: null,
+  loading: false,
+  deferredPrompt: null,
+};
+
+// ─── TEKNİK ANALİZ ────────────────────────────────────────────────────────────
+function ema(arr, p) {
+  if(!arr.length) return 0;
+  const k=2/(p+1); let e=arr[0];
+  for(let i=1;i<arr.length;i++) e=arr[i]*k+e*(1-k);
+  return e;
+}
+function rsi14(closes) {
+  const p=14;
+  if(closes.length<p+1) return 50;
+  let g=0,l=0;
+  for(let i=closes.length-p;i<closes.length;i++){
+    const d=closes[i]-closes[i-1];
+    if(d>0)g+=d; else l-=d;
+  }
+  return 100-100/(1+(g/(l||0.0001)));
+}
+function calcMACD(closes) {
+  if(closes.length<26) return {m:0,s:0,h:0};
+  const m=ema(closes.slice(-12),12)-ema(closes.slice(-26),26);
+  const s=m*0.85;
+  return {m,s,h:m-s};
+}
+function calcBoll(closes,p=20) {
+  if(closes.length<p) return {u:0,mid:0,l:0};
+  const sl=closes.slice(-p);
+  const mean=sl.reduce((a,b)=>a+b,0)/p;
+  const std=Math.sqrt(sl.reduce((a,b)=>a+(b-mean)**2,0)/p);
+  return {u:mean+2*std,mid:mean,l:mean-2*std};
+}
+function calcSignal(candles) {
+  if(!candles||candles.length<5) return {type:'BEKLE',str:0,reasons:[],R:50,M:{m:0,s:0,h:0},B:{u:0,mid:0,l:0}};
+  const closes=candles.map(c=>c[4]||c.close||c[3]);
+  const R=rsi14(closes);
+  const M=calcMACD(closes);
+  const B=calcBoll(closes);
+  const e9=ema(closes.slice(-9),9);
+  const e21=ema(closes.slice(-21),21);
+  const last=closes[closes.length-1];
+  let score=0, reasons=[];
+
+  if(R<28){score+=3;reasons.push('RSI güçlü aşırı satım');}
+  else if(R<38){score+=2;reasons.push('RSI aşırı satım');}
+  else if(R<45){score+=1;reasons.push('RSI satım bölgesi');}
+  else if(R>72){score-=3;reasons.push('RSI güçlü aşırı alım');}
+  else if(R>62){score-=2;reasons.push('RSI aşırı alım');}
+  else if(R>55){score-=1;reasons.push('RSI alım bölgesi');}
+
+  if(M.h>0&&M.m>M.s){score+=2;reasons.push('MACD yukarı kesişim');}
+  else if(M.h>0){score+=1;reasons.push('MACD pozitif');}
+  else if(M.h<0&&M.m<M.s){score-=2;reasons.push('MACD aşağı kesişim');}
+  else{score-=1;reasons.push('MACD negatif');}
+
+  if(e9>e21*1.001){score+=1;reasons.push('EMA yükseliş trendi');}
+  else if(e9<e21*0.999){score-=1;reasons.push('EMA düşüş trendi');}
+
+  if(last<B.l){score+=2;reasons.push('Bollinger alt bandı kırıldı');}
+  else if(last<B.mid&&last>B.l){score+=1;reasons.push('Bollinger alt yarısı');}
+  else if(last>B.u){score-=2;reasons.push('Bollinger üst bandı kırıldı');}
+  else if(last>B.mid&&last<B.u){score-=1;reasons.push('Bollinger üst yarısı');}
+
+  const str=Math.min(Math.abs(score)/9,1);
+  const type=score>=3?'LONG':score<=-3?'SHORT':'BEKLE';
+  return {type,str,reasons,score,R,M,B};
+}
+
+// ─── VERİ ÇEKİMİ ─────────────────────────────────────────────────────────────
+async function fetchPrices() {
+  try {
+    const res = await fetch(GECKO_PRICE_URL);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json();
+    COINS.forEach(c => {
+      if(data[c.id]) {
+        S.prices[c.sym] = data[c.id].usd;
+        S.changes[c.sym] = data[c.id].usd_24h_change||0;
+      }
+    });
+    S.connected = true;
+    S.lastUpdate = new Date();
+    updateStatus(true);
+    return true;
+  } catch(e) {
+    S.connected = false;
+    updateStatus(false);
+    return false;
+  }
+}
+
+async function fetchOHLC(coinId, sym) {
+  try {
+    const res = await fetch(GECKO_OHLC(coinId));
+    if(!res.ok) return;
+    const data = await res.json();
+    // CoinGecko OHLC formatı: [timestamp, open, high, low, close]
+    if(data&&data.length) {
+      S.candles[sym] = data;
+      S.signals[sym] = calcSignal(data);
+    }
+  } catch(e) {}
+}
+
+async function fetchAllOHLC() {
+  await Promise.all(COINS.map(c => fetchOHLC(c.id, c.sym)));
+}
+
+async function fullRefresh() {
+  showLoading(true);
+  await fetchPrices();
+  await fetchAllOHLC();
+  showLoading(false);
+  render();
+  updateCoinStrip();
+}
+
+function updateStatus(ok) {
+  const dot = document.getElementById('live-dot');
+  const txt = document.getElementById('conn-text');
+  if(dot) { dot.className='live-dot'+(ok?'':' red'); }
+  if(txt) txt.textContent = ok ? 'CANLI · CoinGecko' : 'Bağlantı Kesildi';
+  const lu = document.getElementById('last-update');
+  if(lu&&S.lastUpdate) lu.textContent = 'Güncellendi: '+S.lastUpdate.toLocaleTimeString('tr-TR');
+}
+
+function showLoading(v) {
+  S.loading=v;
+  const el=document.getElementById('loading-bar');
+  if(el) el.style.display=v?'block':'none';
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function setTab(t) {
+  S.tab=t;
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t)?.classList.add('active');
+  render();
+}
+
+function render() {
+  const el=document.getElementById('main-content');
+  if(!el) return;
+  if(S.tab==='dashboard') el.innerHTML=renderDashboard();
+  else if(S.tab==='positions') el.innerHTML=renderPositions();
+  else if(S.tab==='analysis') el.innerHTML=renderAnalysis();
+  else if(S.tab==='settings') el.innerHTML=renderSettings();
+  el.classList.remove('fadein'); void el.offsetWidth; el.classList.add('fadein');
+  if(S.tab==='dashboard') requestAnimationFrame(drawChart);
+}
+
+function renderDashboard() {
+  const sym = S.coin;
+  const coin = COINS.find(c=>c.sym===sym);
+  const price = S.prices[sym];
+  const chg = S.changes[sym]||0;
+  const sig = S.signals[sym]||{type:'BEKLE',str:0,reasons:[],R:50,M:{m:0,s:0,h:0},B:{u:0,mid:0,l:0}};
+  const sigC = sig.type==='LONG'?'#00ff88':sig.type==='SHORT'?'#ff3355':'#ffd700';
+  const up = chg>=0;
+  const rsiC = sig.R<35?'var(--green)':sig.R>65?'var(--red)':'var(--text)';
+  const macdC = sig.M.h>0?'var(--green)':'var(--red)';
+
+  if(!price) return `<div class="panel" style="text-align:center;padding:40px 20px;">
+    <div style="font-size:28px;margin-bottom:12px;">⏳</div>
+    <div style="color:var(--muted);">Gerçek veriler yükleniyor...</div>
+    <div style="color:var(--dim);font-size:10px;margin-top:6px;">CoinGecko API bağlanıyor</div>
+  </div>`;
+
+  const mexcLink = `https://www.mexc.com/tr-TR/futures/${coin?.mexc||sym+'_USDT'}`;
+
+  return `
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div class="panel-title" style="margin:0;">${sym}/USDT · GERÇEK FİYAT</div>
+      <button class="refresh-btn" onclick="fullRefresh()">↻ Güncelle</button>
+    </div>
+    <div class="price-row">
+      <div class="price-main">$${fmtPrice(price)}</div>
+      <div class="price-change ${up?'up':'dn'}">${up?'+':''}${chg.toFixed(2)}% <span style="font-size:8px;opacity:.7">24s</span></div>
+    </div>
+    <div style="font-size:9px;color:var(--muted);margin-top:5px;display:flex;gap:12px;">
+      <span>BB Alt: <span style="color:var(--text)">$${fmtPrice(sig.B.l)}</span></span>
+      <span>BB Üst: <span style="color:var(--text)">$${fmtPrice(sig.B.u)}</span></span>
+    </div>
+  </div>
+
+  <div class="sig-card ${sig.type}">
+    <div style="flex:1;">
+      <div class="sig-label">TEKNİK SİNYAL</div>
+      <div class="sig-type ${sig.type}">${sig.type==='LONG'?'📈 LONG AL':sig.type==='SHORT'?'📉 SHORT SAT':'⏳ BEKLE'}</div>
+      <div class="sig-reasons">${sig.reasons.map(r=>`<span class="sig-tag">${r}</span>`).join('')}</div>
+    </div>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+        <circle cx="32" cy="32" r="26" fill="none" stroke="${sigC}" stroke-width="6"
+          stroke-dasharray="${2*Math.PI*26*sig.str} ${2*Math.PI*26*(1-sig.str)}"
+          stroke-linecap="round"/>
+      </svg>
+      <div class="ring-val" style="color:${sigC}">${Math.round(sig.str*100)}%</div>
+    </div>
+  </div>
+
+  <div class="panel" style="padding:10px;">
+    <div class="panel-title">OHLC GRAFİĞİ (1 GÜNLÜK)</div>
+    <canvas id="chart" height="160"></canvas>
+  </div>
+
+  <div class="ind-grid">
+    <div class="ind-box">
+      <div class="ind-name">RSI (14)</div>
+      <div class="ind-val" style="color:${rsiC}">${sig.R.toFixed(1)}</div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${sig.R}%;background:${rsiC}"></div></div>
+      <div class="ind-sub">${sig.R<30?'AŞIRI SATIM':sig.R>70?'AŞIRI ALIM':sig.R<45?'DÜŞÜŞ ZN.':sig.R>55?'YÜKSELIŞ ZN.':'NÖTR'}</div>
+    </div>
+    <div class="ind-box">
+      <div class="ind-name">MACD</div>
+      <div class="ind-val" style="color:${macdC};font-size:12px;">${sig.M.h>0?'+':''}${sig.M.h.toFixed(2)}</div>
+      <div class="ind-sub" style="color:${macdC}">${sig.M.h>0?'↑ YÜKSELİŞ':'↓ DÜŞÜŞ'}</div>
+    </div>
+    <div class="ind-box">
+      <div class="ind-name">KALDIRAÇ</div>
+      <div class="ind-val" style="color:var(--gold)">${S.leverage}x</div>
+      <div class="ind-sub">Liq: %${(100/S.leverage).toFixed(1)}</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">KALDIRAÇ SEÇ</div>
+    <div class="lev-row">${LEVERAGES.map(l=>`<button class="lev-btn${S.leverage===l?' active':''}" onclick="setLev(${l})">${l}x</button>`).join('')}</div>
+  </div>
+
+  <div class="panel" style="font-size:9px;">
+    <div class="panel-title">TAHMİNİ POZİSYON</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--muted);">
+      <div>Marjin: <span style="color:var(--text)">$${(S.capital*.1).toFixed(0)}</span></div>
+      <div>Pozisyon: <span style="color:var(--text)">$${(S.capital*.1*S.leverage).toFixed(0)}</span></div>
+      <div>TP Hedef: <span style="color:var(--green)">$${fmtPrice(sig.type==='LONG'?price*(1+0.02*Math.min(S.leverage/10,3)):price*(1-0.02*Math.min(S.leverage/10,3)))}</span></div>
+      <div>SL: <span style="color:var(--red)">$${fmtPrice(sig.type==='LONG'?price*0.99:price*1.01)}</span></div>
+    </div>
+  </div>
+
+  <a href="${mexcLink}" target="_blank" class="mexc-btn">
+    🚀 MEXC'DE ${sym}/USDT FUTURES AÇ →
+  </a>
+
+  <div class="trade-row">
+    <button class="btn-long" onclick="openPos('LONG')">📈 LONG ${S.leverage}x<br><span style="font-size:9px;opacity:.7">Takip Et</span></button>
+    <button class="btn-short" onclick="openPos('SHORT')">📉 SHORT ${S.leverage}x<br><span style="font-size:9px;opacity:.7">Takip Et</span></button>
+  </div>
+
+  ${S.leverage>=20?`<div class="warn">⚠️ ${S.leverage}x kaldıraç: Sadece %${(100/S.leverage).toFixed(1)} ters hareket likit eder!</div>`:''}
+
+  <div class="info">💡 Sinyal aldığında MEXC butonuna bas, futures bölümünde aynı yönde pozisyon aç.</div>
+  `;
+}
+
+function renderPositions() {
+  // Gerçek fiyatlarla PnL güncelle
+  const updated = S.positions.map(pos=>{
+    const cur = S.prices[pos.symbol]||pos.entry;
+    const diff = cur-pos.entry;
+    const pnl = pos.type==='LONG' ? diff*pos.size : -diff*pos.size;
+    const pnlPct = (pnl/pos.margin)*100;
+    return {...pos, cur, pnl, pnlPct};
+  });
+  if(!updated.length) return `
+    <div class="panel" style="text-align:center;padding:40px 20px;">
+      <div style="font-size:32px;margin-bottom:12px;">📊</div>
+      <div style="color:var(--muted);font-size:12px;">Takip edilen pozisyon yok.</div>
+      <div style="color:var(--dim);font-size:10px;margin-top:6px;">Panel'den sinyal alıp MEXC'de pozisyon aç,<br>burada takip et.</div>
+    </div>`;
+  return updated.map(pos=>{
+    const up=pos.pnl>=0;
+    return `<div class="pos-card ${up?'profit':'loss'}">
+      <div class="pos-head">
+        <div>
+          <span class="pos-sym">${pos.symbol}/USDT</span>
+          <span class="pos-badge ${pos.type==='LONG'?'L':'S'}">${pos.type} ${pos.lev}x</span>
+        </div>
+        <div>
+          <div class="pos-pnl ${up?'up':'dn'}">${up?'+':''}$${pos.pnl.toFixed(2)}</div>
+          <div style="font-size:9px;text-align:right;color:${up?'var(--green)':'var(--red)'}">${up?'+':''}${pos.pnlPct.toFixed(2)}%</div>
+        </div>
+      </div>
+      <div class="pos-grid">
+        <div class="pos-item"><label>GİRİŞ</label>$${fmtPrice(pos.entry)}</div>
+        <div class="pos-item"><label>GÜNCEL</label>$${fmtPrice(pos.cur)}</div>
+        <div class="pos-item"><label style="color:var(--green)">TP</label><span style="color:var(--green)">$${fmtPrice(pos.tp)}</span></div>
+        <div class="pos-item"><label style="color:var(--red)">SL</label><span style="color:var(--red)">$${fmtPrice(pos.sl)}</span></div>
+      </div>
+      <div style="font-size:9px;color:#ff8844;margin-top:6px;">⚡ Likit Fiyatı: $${fmtPrice(pos.liq)}</div>
+      <button class="pos-close-btn" onclick="closePos(${pos.id})">✕ TAKİBİ KALDIR</button>
+    </div>`;
+  }).join('');
+}
+
+function renderAnalysis() {
+  return `<div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div class="panel-title" style="margin:0;">TÜM KRİPTO SİNYALLERİ</div>
+      <button class="refresh-btn" onclick="fullRefresh()">↻ Güncelle</button>
+    </div>
+    ${COINS.map(coin=>{
+      const sig=S.signals[coin.sym]||{type:'BEKLE',str:0,R:50};
+      const price=S.prices[coin.sym];
+      const chg=S.changes[coin.sym]||0;
+      const sigC=sig.type==='LONG'?'var(--green)':sig.type==='SHORT'?'var(--red)':'var(--gold)';
+      const up=chg>=0;
+      return `<div class="ana-row" onclick="S.coin='${coin.sym}';setTab('dashboard')">
+        <div class="ana-sym">${coin.sym}</div>
+        <div style="flex:1;">
+          <div style="font-size:11px;color:var(--text);">${price?'$'+fmtPrice(price):'Yükleniyor...'}</div>
+          <div class="ana-price" style="color:${up?'var(--green)':'var(--red)'};">${up?'+':''}${chg.toFixed(2)}%</div>
+        </div>
+        <div style="text-align:center;min-width:60px;">
+          <div class="ana-sig-val" style="color:${sigC}">${sig.type}</div>
+          <div style="font-size:8px;color:var(--muted);">RSI ${sig.R?.toFixed(0)}</div>
+        </div>
+        <div class="ana-pct" style="color:${sigC}">${Math.round((sig.str||0)*100)}%</div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="panel">
+    <div class="panel-title">MEXC FUTURES HIZLI ERİŞİM</div>
+    ${COINS.map(c=>`
+      <a href="https://www.mexc.com/tr-TR/futures/${c.mexc}" target="_blank"
+        style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text);">
+        <span style="font-size:11px;">${c.sym}/USDT Futures</span>
+        <span style="font-size:9px;color:var(--blue);">MEXC'de Aç →</span>
+      </a>`).join('')}
+  </div>`;
+}
+
+function renderSettings() {
+  return `
+  <div class="panel">
+    <div class="panel-title">AYARLAR</div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">SERMAYENİZ ($)</div>
+        <input type="number" value="${S.capital}"
+          style="width:100%;background:var(--bg4);border:1px solid var(--border2);border-radius:6px;color:var(--gold);font-family:inherit;font-size:14px;padding:10px;outline:none;"
+          oninput="S.capital=+this.value">
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">VARSAYILAN KALDIRAÇ</div>
+        <div class="lev-row">${LEVERAGES.map(l=>`<button class="lev-btn${S.leverage===l?' active':''}" onclick="setLev(${l})">${l}x</button>`).join('')}</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">VERİ KAYNAĞI</div>
+    <div style="font-size:10px;color:var(--muted);line-height:2;">
+      <div>Fiyat API: <span style="color:var(--green)">CoinGecko (Gerçek)</span></div>
+      <div>OHLC: <span style="color:var(--green)">CoinGecko (Gerçek)</span></div>
+      <div>Güncelleme: <span style="color:var(--text)">Her 30 saniye</span></div>
+      <div>Göstergeler: <span style="color:var(--text)">RSI · MACD · EMA · Bollinger</span></div>
+      <div>Bağlantı: <span style="${S.connected?'color:var(--green)':'color:var(--red)'}">${S.connected?'✓ Aktif':'✗ Bağlanamadı'}</span></div>
+    </div>
+    <button onclick="fullRefresh()" style="width:100%;margin-top:12px;padding:10px;border:1px solid var(--green);background:var(--green-dim);border-radius:8px;color:var(--green);font-family:inherit;font-size:11px;cursor:pointer;">↻ Manuel Güncelle</button>
+  </div>
+  <div class="warn">⚠️ Sinyaller teknik analiz göstergelerine dayanır. Finansal tavsiye değildir. Her zaman kendi analizini yap.</div>
+  `;
+}
+
+// ─── CHART ────────────────────────────────────────────────────────────────────
+function drawChart() {
+  const canvas=document.getElementById('chart');
+  if(!canvas) return;
+  const DPR=window.devicePixelRatio||1;
+  const W=canvas.offsetWidth*DPR, H=160*DPR;
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(DPR,DPR);
+  const w=canvas.offsetWidth, h=160;
+  const raw=S.candles[S.coin];
+  if(!raw||!raw.length){
+    ctx.fillStyle='#0d1220'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#4a6080'; ctx.font='11px monospace'; ctx.textAlign='center';
+    ctx.fillText('Grafik verisi yükleniyor...', w/2, h/2);
+    return;
+  }
+  // CoinGecko OHLC: [timestamp, open, high, low, close]
+  const candles=raw.slice(-60);
+  ctx.fillStyle='#06080f'; ctx.fillRect(0,0,w,h);
+  const highs=candles.map(c=>c[2]), lows=candles.map(c=>c[3]);
+  const maxP=Math.max(...highs), minP=Math.min(...lows), range=maxP-minP||1;
+  const pad=10, cw=Math.max(2,w/candles.length-1);
+  const toY=p=>pad+(maxP-p)/range*(h-pad*2);
+  ctx.strokeStyle='#111827'; ctx.lineWidth=1;
+  [0,1,2,3,4].forEach(i=>{const y=pad+i/4*(h-pad*2);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();});
+  candles.forEach((c,i)=>{
+    const [ts,open,high,low,close]=c;
+    const x=(i/candles.length)*w+cw/2;
+    const bull=close>=open;
+    const col=bull?'#00ff88':'#ff3355';
+    ctx.strokeStyle=col; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,toY(high)); ctx.lineTo(x,toY(low)); ctx.stroke();
+    ctx.fillStyle=bull?'rgba(0,255,136,0.45)':'rgba(255,51,85,0.45)';
+    const top=toY(Math.max(open,close)), bot=toY(Math.min(open,close));
+    ctx.fillRect(x-cw/2,top,cw,Math.max(1,bot-top));
+  });
+  const lastClose=candles[candles.length-1][4];
+  ctx.strokeStyle='rgba(255,215,0,0.5)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(0,toY(lastClose)); ctx.lineTo(w,toY(lastClose)); ctx.stroke();
+  ctx.setLineDash([]);
+  // fiyat etiketi
+  const ly=toY(lastClose);
+  ctx.fillStyle='rgba(255,215,0,0.15)'; ctx.fillRect(w-62,ly-8,60,16);
+  ctx.fillStyle='#ffd700'; ctx.font=`${9*DPR/DPR}px monospace`; ctx.textAlign='right';
+  ctx.fillText('$'+fmtPrice(lastClose), w-4, ly+4);
+}
+
+// ─── AKSIYONLAR ───────────────────────────────────────────────────────────────
+function setLev(l){ S.leverage=l; render(); }
+function openPos(type){
+  const price=S.prices[S.coin];
+  if(!price){alert('Fiyat verisi yok, bekleyin.'); return;}
+  const margin=S.capital*0.1;
+  const size=(margin*S.leverage)/price;
+  const liq=type==='LONG'?price*(1-1/S.leverage):price*(1+1/S.leverage);
+  const tp=type==='LONG'?price*(1+0.02*Math.min(S.leverage/10,3)):price*(1-0.02*Math.min(S.leverage/10,3));
+  const sl=type==='LONG'?price*0.99:price*1.01;
+  S.positions.push({id:Date.now(),symbol:S.coin,type,entry:price,cur:price,size,margin,lev:S.leverage,liq,tp,sl,pnl:0,pnlPct:0});
+  setTab('positions');
+}
+function closePos(id){ S.positions=S.positions.filter(p=>p.id!==id); render(); }
+
+// ─── COİN STRİP ───────────────────────────────────────────────────────────────
+function updateCoinStrip(){
+  const strip=document.getElementById('coin-strip');
+  if(!strip) return;
+  strip.innerHTML=COINS.map(coin=>{
+    const sig=S.signals[coin.sym]||{type:'BEKLE'};
+    const price=S.prices[coin.sym];
+    const chg=S.changes[coin.sym]||0;
+    const up=chg>=0;
+    return `<div class="coin-chip${S.coin===coin.sym?' active':''}" onclick="S.coin='${coin.sym}';setTab('dashboard')">
+      <div class="csym">${coin.sym}</div>
+      <div class="cprc">${price?'$'+fmtPrice(price):'...'}</div>
+      <div class="cchg" style="color:${up?'var(--green)':'var(--red)'}">${up?'+':''}${chg.toFixed(1)}%</div>
+      <div class="csig ${sig.type[0]}">${sig.type}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── YARDIMCI ─────────────────────────────────────────────────────────────────
+function fmtPrice(p){
+  if(!p&&p!==0) return '—';
+  if(p>=10000) return p.toLocaleString('en-US',{maximumFractionDigits:0});
+  if(p>=100) return p.toFixed(2);
+  if(p>=1) return p.toFixed(3);
+  return p.toFixed(5);
+}
+function updateTime(){
+  const el=document.getElementById('hdr-time');
+  if(el) el.textContent=new Date().toLocaleTimeString('tr-TR');
+}
+
+// ─── PWA ──────────────────────────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.deferredPrompt=e;});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ─── BAŞLAT ───────────────────────────────────────────────────────────────────
+setInterval(updateTime, 1000);
+// Her 30 saniyede fiyat güncelle
+setInterval(async()=>{
+  await fetchPrices();
+  updateCoinStrip();
+  if(S.tab==='dashboard'||S.tab==='analysis') render();
+}, 30000);
+// Her 5 dakikada OHLC güncelle
+setInterval(async()=>{
+  await fetchAllOHLC();
+  if(S.tab==='dashboard') render();
+}, 300000);
+
+updateTime();
+render(); // önce boş ekran göster
+fullRefresh(); // sonra gerçek veri yükle
+</script>
+</body>
+</html>
